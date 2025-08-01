@@ -172,6 +172,7 @@ export interface AuthorizationState {
   state: string
   client_id: string
   audience?: string
+  login_hint?: string
   pkce?: {
     challenge: string
     method: "S256"
@@ -1018,12 +1019,14 @@ export function issuer<
     const audience = c.req.query("audience")
     const code_challenge = c.req.query("code_challenge")
     const code_challenge_method = c.req.query("code_challenge_method")
+    const login_hint = c.req.query("login_hint")
     const authorization: AuthorizationState = {
       response_type,
       redirect_uri,
       state,
       client_id,
       audience,
+      login_hint,
       pkce:
         code_challenge && code_challenge_method
           ? {
@@ -1032,6 +1035,7 @@ export function issuer<
             }
           : undefined,
     } as AuthorizationState
+
     c.set("authorization", authorization)
 
     if (!redirect_uri) {

@@ -178,6 +178,18 @@ export interface AuthorizeOptions {
    * If there's only one provider configured, the user will be redirected to that.
    */
   provider?: string
+  /**
+   * Optionally, pass in a login hint. This is typically the email address of the user.
+   *
+   * This is used to pre-fill the login form with the user's email address.
+   *
+   * ```ts
+   * {
+   *   login_hint: "john.doe@example.com"
+   * }
+   * ```
+   **/
+  login_hint?: string
 }
 
 export interface AuthorizeResult {
@@ -593,6 +605,9 @@ export function createClient(input: ClientInput): Client {
         result.searchParams.set("code_challenge_method", "S256")
         result.searchParams.set("code_challenge", pkce.challenge)
         challenge.verifier = pkce.verifier
+      }
+      if (opts?.login_hint) {
+        result.searchParams.set("login_hint", opts.login_hint)
       }
       return {
         challenge,
