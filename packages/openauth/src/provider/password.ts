@@ -274,9 +274,13 @@ export function PasswordProvider(
   return {
     type: "password",
     init(routes, ctx) {
-      routes.get("/authorize", async (c) =>
-        ctx.forward(c, await config.login(c.req.raw)),
-      )
+      routes.get("/authorize", async (c) => {
+        const authorization = await ctx.get<AuthorizationState>(c, "authorization")
+        const fd = new FormData()
+        fd.set("email", authorization?.login_hint || "")
+        const resp = ctx.forward(c, await config.login(c.req.raw, fd, undefined))
+        return resp
+      })
 
       routes.post("/authorize", async (c) => {
         const fd = await c.req.formData()
@@ -315,7 +319,10 @@ export function PasswordProvider(
           type: "start",
         }
         await ctx.set(c, "provider", 60 * 60 * 24, state)
-        return ctx.forward(c, await config.register(c.req.raw, state))
+        const authorization = await ctx.get<AuthorizationState>(c, "authorization")
+        const fd = new FormData()
+        fd.set("email", authorization?.login_hint || "")
+        return ctx.forward(c, await config.register(c.req.raw, state, fd))
       })
 
       routes.post("/register", async (c) => {
@@ -606,6 +613,7 @@ export function PBKDF2Hasher(opts?: { iterations?: number }): PasswordHasher<{
 }
 import { timingSafeEqual, randomBytes, scrypt } from "node:crypto"
 import { getRelativeUrl } from "../util.js"
+import { AuthorizationState } from "../issuer.js"
 
 /**
  * @internal
