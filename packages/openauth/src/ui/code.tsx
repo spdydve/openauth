@@ -135,6 +135,7 @@ export function CodeUI(props: CodeUIOptions): CodeProviderOptions {
                 inputmode={mode === "email" ? "email" : "numeric"}
                 required
                 placeholder={copy.email_placeholder}
+                value={state.login_hint ?? ""}
               />
               <button data-component="button">{copy.button_continue}</button>
             </form>

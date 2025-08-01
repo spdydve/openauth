@@ -55,6 +55,7 @@
 import { Context } from "hono"
 import { Provider } from "./provider.js"
 import { generateUnbiasedDigits, timingSafeCompare } from "../random.js"
+import { AuthorizationState } from "../issuer.js"
 
 export interface CodeProviderConfig<
   Claims extends Record<string, string> = Record<string, string>,
@@ -109,6 +110,7 @@ export interface CodeProviderConfig<
 export type CodeProviderState =
   | {
       type: "start"
+      login_hint?: string
     }
   | {
       type: "code"
@@ -160,8 +162,10 @@ export function CodeProvider<
         return resp
       }
       routes.get("/authorize", async (c) => {
+        const authorization = await ctx.get<AuthorizationState>(c, "authorization")
         const resp = await transition(c, {
           type: "start",
+          login_hint: authorization?.login_hint,
         })
         return resp
       })
